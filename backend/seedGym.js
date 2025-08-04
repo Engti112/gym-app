@@ -3,7 +3,7 @@ import { GymFeature, GymWorkout } from "./models/Gym.js";
 import { UserRole } from "./models/User.js";
 const admin  = async()=>{
     try{
-        const seed = await UserRole.bulkCreate([{roleName: 'admin', roleDescription: 'GymPass Admin'},{roleName: 'gym-admin', roleDescription: 'Gym Admin'}])
+        const seed = await UserRole.bulkCreate([{id: 2, roleName: 'admin', roleDescription: 'GymPass Admin'},{roleName: 'gym-admin', roleDescription: 'Gym Admin'}])
     }catch(err){
         console.log(err)
     }
@@ -66,5 +66,5 @@ const seedFeature = async () => {
         console.log(err)
     }
 }
-// seedWorkout()
-// seedFeature()
+seedWorkout()
+seedFeature()

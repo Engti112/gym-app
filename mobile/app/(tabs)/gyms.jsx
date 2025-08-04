@@ -1,58 +1,17 @@
 import { useEffect, useState, useRef } from 'react';
-import { SafeAreaView, View, Text, Animated, TouchableOpacity } from 'react-native';
+import { SafeAreaView, View, Text, Animated, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 import Header from '../header';
 import AvailableGyms from '../../components/home/availableGyms';
 import { icons } from '../../constants';
 
-// Gym data
-const gymsData = [
-  {
-    id: 1,
-    name: 'Lotus Gym',
-    location: 'Lowland Street, Green Valley',
-    rating: 4.5,
-    recommended: true,
-    image: icons.gymImage,
-  },
-  {
-    id: 2,
-    name: 'Iron Paradise',
-    location: 'Sunset Boulevard, Uptown',
-    rating: 4.7,
-    recommended: false,
-    image: icons.gymImage,
-  },
-  {
-    id: 3,
-    name: 'FitNation',
-    location: 'Maple Road, Midtown',
-    rating: 4.2,
-    recommended: true,
-    image: icons.gymImage,
-  },
-  {
-    id: 4,
-    name: 'broooooo',
-    location: 'Mafsfasfafdtown',
-    rating: 5,
-    recommended: true,
-    image: icons.gymImage,
-  },
-  {
-    id: 5,
-    name: 'nanannanaon',
-    location: 'askjakdnawn',
-    rating: 4.2,
-    recommended: true,
-    image: icons.gymImage,
-  },
-];
-
 const Gyms = () => {
+  const [gyms, setGyms] = useState([]);
+  const [loading, setLoading] = useState(true); // Loading state
   const [inputBgColor, setInputBgColor] = useState('transparent');
-  const [isAuthenticated, setIsAuthenticated] = useState(false); // Track authentication status
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const router = useRouter();
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -62,15 +21,29 @@ const Gyms = () => {
       const token = await AsyncStorage.getItem('authToken');
       if (token) {
         console.log('Token found on Gyms page:', token);
-        setIsAuthenticated(true); // User is authenticated
+        setIsAuthenticated(true);
+        fetchGyms(); // Fetch gyms after authentication
       } else {
         console.log('No token found on Gyms page');
-        router.push("/login");  // Redirect to login if no token is found
+        router.push('/login'); // Redirect to login if no token is found
       }
     };
 
     checkToken();
   }, []);
+
+  // Fetch gyms from the backend
+  const fetchGyms = async () => {
+    try {
+      const response = await axios.get('/gyms'); // Replace <your-backend-url> with the backend URL
+      setGyms(response.data.gyms); // Assuming `gyms` is the array in the response
+      console.log('Fetched gyms:', response.data.gyms);
+    } catch (error) {
+      console.error('Error fetching gyms:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Scroll handler for input background color
   const handleScroll = Animated.event(
@@ -97,6 +70,15 @@ const Gyms = () => {
     return <View><Text>Loading...</Text></View>;
   }
 
+  // Show loading indicator while fetching gyms
+  if (loading) {
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" color="#0000ff" />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 p-3 pb-0">
       <View>
@@ -117,7 +99,7 @@ const Gyms = () => {
             <Text className="font-semibold mb-[10px] text-lg text-black text-center">
               TOP GYMS AVAILABLE
             </Text>
-            {gymsData.map((gym) => (
+            {gyms.map((gym) => (
               <TouchableOpacity key={gym.id} onPress={() => handleGymPress(gym.id)}>
                 <AvailableGyms containerStyle="w-full" gym={gym} />
               </TouchableOpacity>
@@ -130,4 +112,3 @@ const Gyms = () => {
 };
 
 export default Gyms;
-
